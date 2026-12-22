@@ -1,0 +1,4 @@
+# Legacy WebForms application scheduled for retirement (boundary mode via config)
+src/Stratida.Legacy.WebForms/
+# Internal developer scripts
+tools/

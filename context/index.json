@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "2.0",
+  "mode": "map",
+  "project": "TavroOrg/tavro",
+  "provenance": {
+    "sourceType": "github",
+    "source": "github.com/TavroOrg/tavro@main",
+    "commit": "ba030b2",
+    "distilledOn": "2026-12-09",
+    "fileCount": 517,
+    "extensionCounts": { "py": 119, "tsx": 104, "sql": 71, "ts": 62, "json": 28, "js": 8 }
+  },
+  "stack": {
+    "frontend": ["react@18.3.1", "typescript@5.6.2", "vite@8.3.5", "react-router-dom@7.18.5", "tailwindcss@3.4.19", "@xyflow/react@12.10.2", "@monaco-editor/react@4.7.0", "@modelcontextprotocol/sdk@1.32.2"],
+    "backend": ["python", "fastapi", "uvicorn", "sqlalchemy-async", "asyncpg", "psycopg2", "temporalio", "crewai", "fastmcp", "pydantic-v2"],
+    "data": ["postgresql-16", "pgvector@0.7.0", "apache-age@1.5.0-rc0", "pgcrypto"],
+    "integration": ["zitadel@4.13.0", "traefik@3.6.8", "datahub", "fastembed-onnx", "github-copilot-sdk", "servicenow-aict", "aws-bedrock", "azure-ai-foundry", "databricks", "snowflake", "salesforce", "google-gemini"]
+  },
+  "modules": [
+    { "name": "tavro-app", "path": "tavro_app/", "kind": "frontend-spa", "port": 9000, "routeCount": 27, "source": "tavro_app/src/App.tsx:403-479" },
+    { "name": "tavro-admin", "path": "tavro_admin/", "kind": "admin-portal", "port": 7000, "routeCount": 10, "source": "tavro_admin/src/App.tsx:39-68" },
+    { "name": "copilot-server", "path": "tavro_app/copilot-server/", "kind": "node-llm-proxy", "port": 4001, "endpointCount": 9, "source": "tavro_app/copilot-server/server.js:417-1286" },
+    { "name": "tavro-api", "path": "tavro_api/", "kind": "fastapi-backend", "port": 8000, "routerGroups": 23, "source": "tavro_api/main.py:178-225" },
+    { "name": "risk-services", "path": "services/", "kind": "temporal-crewai-engine", "source": "services/workflow/workflow.py:22-152" },
+    { "name": "mcp-server", "path": "mcp_server/", "kind": "fastmcp-server", "port": 9001, "toolCount": 48, "source": "mcp_server/server.py:216-3743" },
+    { "name": "worker-and-connectors", "path": "worker.py, catalog_connector/", "kind": "batch-ingestion", "connectorCount": 10, "source": "worker.py:1558-1644" },
+    { "name": "datahub-rag", "path": "datahub/", "kind": "metadata-and-vector-rag", "source": "datahub/ingest_datahub_vectors.py:1-212" },
+    { "name": "postgres-schema", "path": "sql/, audit_db/", "kind": "database-ddl", "tableCount": 68, "schemaCount": 6, "source": "sql/01_create_schemas.sql:1-4" }
+  ],
+  "flaggedDisagreements": [
+    {
+      "topic": "risk-tier-thresholds",
+      "detail": "db_functions.py:134-144 uses >=7 High (no Critical); _art_from_are (:1117-1124) uses >=9 Critical / >=7 High; insights.py:84-91 uses >=8 critical / >=6 high.",
+      "confidence": "inferred"
+    },
+    {
+      "topic": "config-yaml-docs-vs-code",
+      "detail": "README.md:90,108-115 references config.yaml.example/config.yaml, which do not exist; runtime uses .env.",
+      "confidence": "inferred"
+    },
+    {
+      "topic": "datahub-profile-docs-vs-compose",
+      "detail": "env_sample.txt:226 says DataHub requires --profile datahub, but docker-compose.yml:3-4 includes datahub/docker-compose.datahub.yml unconditionally.",
+      "confidence": "declared"
+    },
+    {
+      "topic": "mcp-port-env-vs-compose",
+      "detail": "env_sample.txt:54 sets mcp_port=9000, while docker-compose.yml:541,550 uses 9001 (9000 is tavro-app).",
+      "confidence": "declared"
+    },
+    {
+      "topic": "aict-enabled-default",
+      "detail": "catalog_connector/aict_outbound.py:35 defaults AICT_ENABLED to 'false', while aict_outbound_connector.py:44 defaults to 'true'.",
+      "confidence": "inferred"
+    }
+  ],
+  "constraints": [
+    { "name": "useCaseGridColumns", "value": "11 fixed tracks, overflow-hidden", "source": "tavro_app/src/components/UseCaseCatalog.tsx:366-394", "confidence": "inferred" },
+    { "name": "clientSidePaginationAfterFullFetch", "value": "fetchAllPages(100) then client PAGE_SIZE=10", "source": "tavro_app/src/utils/fetchAllPages.ts:13,52", "confidence": "inferred" },
+    { "name": "noServerSideSorting", "value": true, "source": "tavro_app/src/services/agentApi.ts:156-262", "confidence": "inferred" },
+    { "name": "copilotPayloadLimit", "value": "2mb", "source": "tavro_app/copilot-server/server.js:85", "confidence": "declared" },
+    { "name": "chatAttachmentLimit", "value": "20MB", "source": "tavro_api/api/routers/chat_attachments.py:25", "confidence": "declared" }
+  ],
+  "crossCutting": [
+    { "category": "authentication", "detail": "ZITADEL OIDC+PKCE on frontend/admin and FastMCP; NO JWT/RBAC middleware on tavro_api/main.py (CORS allow_origins=*).", "source": "tavro_api/main.py:149-155", "confidence": "inferred" },
+    { "category": "multi-tenancy", "detail": "x-tenant-id header strictly enforced on companies/dim_nodes/dim_edges/graph/agents/insights, optional on ai_models/use_cases/spark/risk, absent on blueprint/playground/claude-run/azure-deploy.", "source": "tavro_api/api/dependencies.py:4-7", "confidence": "inferred" },
+    { "category": "rls", "detail": "PostgreSQL RLS enabled on twin.dim_node, twin.dim_edge, twin.source_ref, twin.context_log only.", "source": "sql/tavro_setup_all.sql:266-269", "confidence": "declared" }
+  ],
+  "boundaries": [],
+  "unverified": [
+    { "kind": "broken-import", "detail": "catalog_connector/connector/__init__.py:9 imports missing .agent365_inbound_connector (exists only under tavro_admin/catalog_connector/connector/)." },
+    { "kind": "dynamic-sql", "detail": "worker.py:86-89 uses string interpolation (_sq()) instead of parameterized SQL." },
+    { "kind": "schema-drift", "detail": "audit_db/move_or_copy_company_and_its_artificat_to_another_tenant.sql:264,360,473-477 references twin.company.region, absent from sql/tavro_setup_all.sql:76-84." },
+    { "kind": "external-context", "detail": "Enterprise overlay code (additional_contexts: enterprise=../enterprise) is outside this OSS repository." }
+  ]
+}

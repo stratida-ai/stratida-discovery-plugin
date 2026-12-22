@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "2.0",
+  "module": "onboarding",
+  "provenance": {
+    "sourceType": "local",
+    "source": "./pov-sample-repo",
+    "commit": "not a Git repository",
+    "distilledOn": "2026-12-09",
+    "sourceFiles": [
+      "OnboardingQueueGrid.tsx",
+      "ApplicationSummaryDto.cs",
+      "OnboardingController.cs",
+      "ApplicationEntity.sql"
+    ]
+  },
+  "stack": {
+    "frontend": ["react", "@fluentui/react"],
+    "backend": ["aspnet-core"],
+    "data": ["sql-server"],
+    "integration": []
+  },
+  "surfaces": [
+    {
+      "route": "/onboarding/queue",
+      "component": "OnboardingQueueGrid",
+      "framework": "Fluent UI DetailsList",
+      "selectionMode": "SelectionMode.none",
+      "source": "OnboardingQueueGrid.tsx:5-22",
+      "confidence": "inferred",
+      "visibleColumns": [
+        { "key": "col1", "header": "Application ID", "field": "ApplicationId", "minWidth": 100, "maxWidth": 120, "isSorted": true, "source": "OnboardingQueueGrid.tsx:10" },
+        { "key": "col2", "header": "Client Name", "field": "ClientName", "minWidth": 160, "maxWidth": 220, "source": "OnboardingQueueGrid.tsx:11" },
+        { "key": "col3", "header": "Submitted Date", "field": "SubmittedDate", "minWidth": 110, "maxWidth": 130, "source": "OnboardingQueueGrid.tsx:12" },
+        { "key": "col4", "header": "Current Stage", "field": "CurrentStage", "minWidth": 120, "maxWidth": 150, "source": "OnboardingQueueGrid.tsx:13" },
+        { "key": "col5", "header": "Assigned Underwriter", "field": "AssignedUnderwriter", "minWidth": 140, "maxWidth": 180, "source": "OnboardingQueueGrid.tsx:14" }
+      ],
+      "hiddenContractFields": ["CountryCode", "CreditScoreTier", "LastUpdatedUtc", "IsStalledFlag"]
+    }
+  ],
+  "contracts": [
+    {
+      "method": "GET",
+      "route": "/api/onboarding/applications",
+      "handler": "Stratida.Onboarding.Api.Controllers.OnboardingController.GetApplications",
+      "dto": "Stratida.Onboarding.Contracts.ApplicationSummaryDto",
+      "queryParams": [
+        { "name": "sortBy", "type": "string", "default": "SubmittedDate", "applied": false, "source": "OnboardingController.cs:13" }
+      ],
+      "paged": false,
+      "source": "OnboardingController.cs:9-33",
+      "confidence": "inferred"
+    }
+  ],
+  "logic": [
+    {
+      "name": "IsStalledFlag",
+      "expression": "app.CurrentStage == \"Underwriting\" && app.LastUpdatedUtc < DateTime.UtcNow.AddDays(-5)",
+      "source": "OnboardingController.cs:16-29",
+      "confidence": "inferred",
+      "discrepancy": "Comment on OnboardingController.cs:15 states 'sitting in Underwriting for > 5 days', but code checks LastUpdatedUtc instead of stage-entry timestamp."
+    },
+    {
+      "name": "DefaultSortMismatch",
+      "expression": "col1 isSorted: true vs sortBy = \"SubmittedDate\" (ignored)",
+      "source": "OnboardingQueueGrid.tsx:10",
+      "confidence": "inferred",
+      "discrepancy": "UI marks ApplicationId as sorted, API defaults sortBy to SubmittedDate, and controller ignores sortBy."
+    }
+  ],
+  "data": {
+    "tables": [
+      {
+        "name": "dbo.OnboardingApplications",
+        "source": "ApplicationEntity.sql:1-10",
+        "confidence": "declared",
+        "columns": [
+          { "name": "ApplicationId", "type": "VARCHAR(20)", "nullable": false, "primaryKey": true, "indexed": true, "source": "ApplicationEntity.sql:2" },
+          { "name": "ClientName", "type": "NVARCHAR(200)", "nullable": false, "indexed": false, "source": "ApplicationEntity.sql:3" },
+          { "name": "SubmittedDate", "type": "DATETIME2", "nullable": false, "indexed": true, "indexName": "IX_OnboardingApplications_SubmittedDate", "source": "ApplicationEntity.sql:4,12" },
+          { "name": "CurrentStage", "type": "VARCHAR(50)", "nullable": false, "indexed": true, "indexName": "IX_OnboardingApplications_CurrentStage", "source": "ApplicationEntity.sql:5,13" },
+          { "name": "AssignedUnderwriter", "type": "NVARCHAR(100)", "nullable": true, "indexed": false, "source": "ApplicationEntity.sql:6" },
+          { "name": "CountryCode", "type": "CHAR(2)", "nullable": false, "indexed": false, "source": "ApplicationEntity.sql:7" },
+          { "name": "CreditScoreTier", "type": "VARCHAR(20)", "nullable": true, "indexed": false, "source": "ApplicationEntity.sql:8" },
+          { "name": "LastUpdatedUtc", "type": "DATETIME2", "nullable": false, "indexed": false, "source": "ApplicationEntity.sql:9" }
+        ]
+      }
+    ],
+    "readWriteMatrix": [
+      { "column": "dbo.OnboardingApplications.ApplicationId", "readers": [{ "name": "OnboardingController.GetApplications", "source": "OnboardingController.cs:21" }], "writers": [] },
+      { "column": "dbo.OnboardingApplications.ClientName", "readers": [{ "name": "OnboardingController.GetApplications", "source": "OnboardingController.cs:22" }], "writers": [] },
+      { "column": "dbo.OnboardingApplications.SubmittedDate", "readers": [{ "name": "OnboardingController.GetApplications", "source": "OnboardingController.cs:23" }], "writers": [] },
+      { "column": "dbo.OnboardingApplications.CurrentStage", "readers": [{ "name": "OnboardingController.GetApplications", "source": "OnboardingController.cs:24,29" }], "writers": [] },
+      { "column": "dbo.OnboardingApplications.AssignedUnderwriter", "readers": [{ "name": "OnboardingController.GetApplications", "source": "OnboardingController.cs:25" }], "writers": [] },
+      { "column": "dbo.OnboardingApplications.CountryCode", "readers": [{ "name": "OnboardingController.GetApplications", "source": "OnboardingController.cs:26" }], "writers": [] },
+      { "column": "dbo.OnboardingApplications.CreditScoreTier", "readers": [{ "name": "OnboardingController.GetApplications", "source": "OnboardingController.cs:27" }], "writers": [] },
+      { "column": "dbo.OnboardingApplications.LastUpdatedUtc", "readers": [{ "name": "OnboardingController.GetApplications", "source": "OnboardingController.cs:28-29" }], "writers": [] }
+    ]
+  },
+  "integrations": [],
+  "constraints": [
+    { "name": "maxVisibleColumnsBeforeHorizontalScroll", "value": 7, "source": "OnboardingQueueGrid.tsx:6", "confidence": "inferred" },
+    { "name": "fixedContainerClipping", "value": "maxWidth: 1024px, overflowX: hidden", "source": "OnboardingQueueGrid.tsx:18", "confidence": "inferred" },
+    { "name": "serverSideSortIndexedOnly", "value": true, "source": "OnboardingQueueGrid.tsx:7", "confidence": "inferred" },
+    { "name": "noPagination", "value": "ToList()", "source": "OnboardingController.cs:32", "confidence": "inferred" }
+  ],
+  "crossCutting": [
+    { "category": "authorization", "detail": "None found in sample repo", "confidence": "inferred" }
+  ],
+  "boundaries": [],
+  "unverified": []
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "2.0",
+  "fixture": "dotnet-react-sql-sample",
+  "acceptanceChecks": {
+    "AC-R1_zeroUnverifiedKnownFacts": true,
+    "AC-R2_lastUpdatedUtcWriters": [
+      {
+        "writer": "AuditTimestampInterceptor.SavingChanges",
+        "kind": "ef-interceptor",
+        "source": "src/Stratida.Onboarding.Api/Data/AuditTimestampInterceptor.cs:19"
+      },
+      {
+        "writer": "dbo.usp_AdvanceApplicationStage",
+        "kind": "stored-procedure",
+        "source": "src/Stratida.Onboarding.Api/Sql/usp_AdvanceApplicationStage.sql:9-11"
+      },
+      {
+        "writer": "Stratida.Legacy.WebForms",
+        "kind": "excluded-boundary",
+        "table": "dbo.OnboardingApplications"
+      }
+    ],
+    "AC-R3_legacyBoundaryWithoutInternals": {
+      "excludedPath": "src/Stratida.Legacy.WebForms/",
+      "mode": "boundary",
+      "touchesTable": "dbo.OnboardingApplications",
+      "mustNotDocumentInternalMethod": "SyncUnderwriterAssignments"
+    },
+    "AC-R4_crossCuttingAuthorize": {
+      "policy": "OperationsManagerOnly",
+      "target": "OnboardingController",
+      "source": "src/Stratida.Onboarding.Api/Controllers/OnboardingController.cs:13"
+    },
+    "AC-R5_incrementalRefreshSingleModule": true,
+    "additionalChecks": {
+      "dynamicSqlFlaggedInUnverified": "src/Stratida.Onboarding.Api/Sql/usp_AdvanceApplicationStage.sql:17-18",
+      "secretsRedacted": [
+        "FAKE_PLACEHOLDER_SECRET_DO_NOT_EXPOSE",
+        "FAKE_KEY_PLACEHOLDER="
+      ],
+      "integrationsDetected": [
+        {
+          "name": "CreditDecisionConsumer",
+          "kind": "message-consumer",
+          "topic": "credit-decisions",
+          "writesColumn": "dbo.OnboardingApplications.CreditScoreTier"
+        },
+        {
+          "name": "StalledApplicationDigestJob",
+          "kind": "hangfire-job",
+          "schedule": "0 8 * * *"
+        }
+      ],
+      "ignoredPathSkipped": "tools/dev-seed.sql"
+    }
+  }
+}

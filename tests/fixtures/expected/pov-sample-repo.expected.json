@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "2.0",
+  "fixture": "pov-sample-repo",
+  "requiredFacts": {
+    "surfaces": [
+      {
+        "route": "/onboarding/queue",
+        "component": "OnboardingQueueGrid",
+        "source": "OnboardingQueueGrid.tsx:5-8",
+        "visibleColumns": ["ApplicationId", "ClientName", "SubmittedDate", "CurrentStage", "AssignedUnderwriter"],
+        "hiddenDtoFields": ["CountryCode", "CreditScoreTier", "LastUpdatedUtc", "IsStalledFlag"]
+      }
+    ],
+    "contracts": [
+      {
+        "method": "GET",
+        "route": "/api/onboarding/applications",
+        "handler": "OnboardingController.GetApplications",
+        "dto": "Stratida.Onboarding.Contracts.ApplicationSummaryDto",
+        "source": "OnboardingController.cs:9-13"
+      }
+    ],
+    "logic": [
+      {
+        "name": "IsStalledFlag",
+        "expression": "CurrentStage == \"Underwriting\" && LastUpdatedUtc < DateTime.UtcNow.AddDays(-5)",
+        "source": "OnboardingController.cs:16-29",
+        "discrepancy": "Comment states 'sitting in Underwriting for > 5 days' (OnboardingController.cs:15), but code checks LastUpdatedUtc rather than stage entry timestamp."
+      }
+    ],
+    "data": {
+      "tables": [
+        {
+          "name": "dbo.OnboardingApplications",
+          "source": "ApplicationEntity.sql:1-10",
+          "confidence": "declared",
+          "indexedColumns": ["ApplicationId", "SubmittedDate", "CurrentStage"]
+        }
+      ]
+    },
+    "constraints": [
+      { "name": "maxVisibleColumnsBeforeHorizontalScroll", "value": 7, "source": "OnboardingQueueGrid.tsx:6" },
+      { "name": "fixedContainerClipping", "value": "maxWidth: 1024px, overflowX: hidden", "source": "OnboardingQueueGrid.tsx:18" },
+      { "name": "serverSideSortIndexedOnly", "value": true, "source": "OnboardingQueueGrid.tsx:7" },
+      { "name": "noPagination", "value": "ToList()", "source": "OnboardingController.cs:32" }
+    ],
+    "unverifiedMustBeEmptyForKnownFacts": true
+  }
+}

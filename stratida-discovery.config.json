@@ -1,0 +1,162 @@
+{
+  "pluginName": "stratida-discovery-plugin",
+  "version": "2.0.0",
+  "frontFacingAgent": "Clara",
+  "distillerAgent": "SPEC",
+  "outputs": {
+    "context": {
+      "type": "local",
+      "syncMode": "mirror",
+      "local": {
+        "path": "./context"
+      },
+      "google_drive": {
+        "folderId": "",
+        "folderPath": "",
+        "sharedDriveId": "",
+        "auth": {
+          "method": "auto",
+          "plugin": "gdrive",
+          "tokenEnvVar": "STRATIDA_GDRIVE_TOKEN",
+          "keychainService": "stratida-discovery-gdrive"
+        }
+      },
+      "sharepoint": {
+        "siteUrl": "",
+        "driveName": "Documents",
+        "folderPath": "",
+        "auth": {
+          "method": "auto",
+          "tenantId": "",
+          "clientId": "",
+          "tokenEnvVar": "STRATIDA_SHAREPOINT_TOKEN",
+          "keychainService": "stratida-discovery-sharepoint"
+        }
+      }
+    },
+    "productRequirements": {
+      "type": "local",
+      "syncMode": "mirror",
+      "local": {
+        "path": "./artifacts"
+      },
+      "google_drive": {
+        "folderId": "",
+        "folderPath": "",
+        "sharedDriveId": "",
+        "format": "markdown",
+        "auth": {
+          "method": "auto",
+          "plugin": "gdrive",
+          "tokenEnvVar": "STRATIDA_GDRIVE_TOKEN",
+          "keychainService": "stratida-discovery-gdrive"
+        }
+      },
+      "sharepoint": {
+        "siteUrl": "",
+        "driveName": "Documents",
+        "folderPath": "",
+        "auth": {
+          "method": "auto",
+          "tenantId": "",
+          "clientId": "",
+          "tokenEnvVar": "STRATIDA_SHAREPOINT_TOKEN",
+          "keychainService": "stratida-discovery-sharepoint"
+        }
+      }
+    }
+  },
+  "distillerSource": {
+    "type": "github",
+    "local": {
+      "path": "./pov-sample-repo"
+    },
+    "github": {
+      "host": "github.com",
+      "repository": "TavroOrg/tavro",
+      "ref": "main",
+      "paths": [],
+      "cacheFolder": "./.stratida-cache/sources",
+      "auth": {
+        "method": "auto",
+        "tokenEnvVar": "STRATIDA_GITHUB_TOKEN",
+        "keychainService": "stratida-discovery-github"
+      }
+    },
+    "include": [
+      "**/*.tsx",
+      "**/*.ts",
+      "**/*.jsx",
+      "**/*.js",
+      "**/*.cs",
+      "**/*.csproj",
+      "**/*.sln",
+      "**/*.sql",
+      "**/*.sqlproj",
+      "**/appsettings*.json",
+      "**/package.json",
+      "**/swagger*.json",
+      "**/openapi*.json",
+      "**/openapi*.yaml"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/bin/**",
+      "**/obj/**",
+      "**/dist/**",
+      "**/.git/**"
+    ],
+    "scope": {
+      "defaultExcludeMode": "boundary",
+      "excludeProjects": [],
+      "exclude": [],
+      "modules": []
+    }
+  },
+  "constraintOverrides": {
+    "maxVisibleColumnsBeforeHorizontalScroll": 7,
+    "serverSideSortIndexedOnly": true
+  },
+  "personas": {
+    "defaultPersona": "business",
+    "autoDetect": true,
+    "profiles": {
+      "business": {
+        "label": "Business Stakeholder / Executive",
+        "signals": ["business outcomes", "strategy", "operations", "ROI", "non-technical phrasing", "executive", "director", "VP", "manager"],
+        "vocabulary": "Plain business language only. Never mention database tables, SQL enums, DTOs, REST endpoints, or code filenames in chat.",
+        "questionLevel": "High-level business intent, who uses it, what decisions it drives, ownership, priority, and effort trade-offs (quick win vs. larger build).",
+        "recommendationStyle": "Frame recommendations around business value, speed to market, operational risk, and simplicity.",
+        "citationsInChat": "none",
+        "prdTechnicalSection": "full"
+      },
+      "product_manager": {
+        "label": "Product Manager / Business Analyst",
+        "signals": ["PRD", "user story", "acceptance criteria", "roadmap", "MVP", "backlog", "scope", "persona"],
+        "vocabulary": "Product and domain language first, with light high-level technical context (screens, data ownership, rough scope label) when it affects effort or risk.",
+        "questionLevel": "User workflows, MVP boundaries, role permissions, edge cases, dependencies, and release sequencing.",
+        "recommendationStyle": "Frame recommendations around user experience, scope classification, dependencies, and phased delivery.",
+        "citationsInChat": "summary",
+        "prdTechnicalSection": "full"
+      },
+      "technical_pm": {
+        "label": "Technical PM / Solution Architect",
+        "signals": ["API", "schema", "integration", "architecture", "migration", "constraint", "latency", "pagination", "indexing"],
+        "vocabulary": "Business framing paired with exact surfaces, endpoints, tables, constraints, and scope labels.",
+        "questionLevel": "Cross-layer trade-offs (UI vs. API vs. DB vs. integration), multi-writer risks, auth/tenancy enforcement, and build phases.",
+        "recommendationStyle": "Anchor every recommendation to specific architecture facts, constraints, and scope impact.",
+        "citationsInChat": "inline",
+        "prdTechnicalSection": "full"
+      },
+      "engineer": {
+        "label": "Software / Data Engineer",
+        "signals": ["file:line", "enum", "SQL", "RLS", "JWT", "middleware", "DTO", "endpoint", "table", "index", "PR", "refactor"],
+        "vocabulary": "Direct, concise engineering language with exact component, endpoint, table, column, and symbol names.",
+        "questionLevel": "Implementation-level design decisions (schema/index design, contract shape, auth/RLS enforcement, backward compatibility, testability).",
+        "recommendationStyle": "Cite exact source locations, declared-vs-inferred tags, and concrete technical trade-offs.",
+        "citationsInChat": "full",
+        "prdTechnicalSection": "full"
+      }
+    }
+  }
+}

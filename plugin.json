@@ -1,0 +1,12 @@
+{
+  "name": "stratida-discovery-plugin",
+  "displayName": "Stratida Discovery",
+  "description": "Full-stack Proxy PM discovery for Stratida: SPEC distills codebases into cited, verified architecture maps with read/write matrices and legacy boundary tracking; Clara explains current capabilities and features, grills stakeholders across UI, API, data, and integration layers, and writes grounded Product Requirements Documents.",
+  "version": "2.0.0",
+  "author": "Stratida",
+  "suggestedPrompts": [
+    "SPEC, build a system map of the configured repository for Clara",
+    "Clara, explain how the current system capabilities and features work",
+    "Clara, grill me on a new feature request"
+  ]
+}
